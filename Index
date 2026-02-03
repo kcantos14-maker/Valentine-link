@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Be My Valentine 💕</title>
+
+  <style>
+    body {
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-family: "Comic Sans MS", Arial, sans-serif;
+      background: linear-gradient(135deg, #ffd6e0, #fff1f6);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+
+    #nailoong {
+      width: 220px;
+      margin: 15px 0 25px;
+      animation: float 2.8s ease-in-out infinite;
+      transition: transform 0.3s ease;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+      100% { transform: translateY(0); }
+    }
+
+    .buttons {
+      position: relative;
+      display: flex;
+      gap: 20px;
+      margin-top: 10px;
+    }
+
+    button {
+      padding: 15px 32px;
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      transition: transform 0.25s ease;
+    }
+
+    #yes {
+      background-color: #ff4d6d;
+      color: white;
+      z-index: 2;
+    }
+
+    #no {
+      background-color: #bbb;
+      position: absolute;
+      right: -120px;
+    }
+
+    #fireworks {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      margin-top: 25px;
+      border-radius: 16px;
+      z-index: 2;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1 id="question">Will you be my Valentine? 💕</h1>
+
+  <img
+    id="nailoong"
+    src="nailoong.png"
+    alt="Nailoong holding a heart"
+  />
+
+  <div class="buttons">
+    <button id="yes">Yes 💖</button>
+    <button id="no">No 🙃</button>
+  </div>
+
+  <img
+    id="fireworks"
+    src="fireworks.gif"
+    alt="Fireworks celebration"
+  />
+
+  <canvas id="confetti"></canvas>
+
+  <script>
+    const messages = [
+      "Are you sure? 🥺",
+      "Think again 😏",
+      "That hurt my feelings 😔",
+      "I made this whole website 😭",
+      "Okay now you're just being mean 😤",
+      "There's literally no escape 😈"
+    ];
+
+    let noCount = 0;
+    let scale = 1;
+
+    const yesBtn = document.getElementById("yes");
+    const noBtn = document.getElementById("no");
+    const question = document.getElementById("question");
+    const nailoong = document.getElementById("nailoong");
+    const fireworks = document.getElementById("fireworks");
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    // NO button runs away
+    noBtn.addEventListener("mouseover", () => {
+      const x = Math.random() * (window.innerWidth - 100);
+      const y = Math.random() * (window.innerHeight - 50);
+      noBtn.style.left = `${x}px`;
+      noBtn.style.top = `${y}px`;
+    });
+
+    // NO button clicked
+    noBtn.addEventListener("click", () => {
+      noCount++;
+
+      question.textContent =
+        messages[Math.min(noCount, messages.length - 1)];
+
+      // YES grows
+      scale += 0.35;
+      yesBtn.style.transform = `scale(${scale})`;
+
+      // Nailoong reacts
+      nailoong.style.transform =
+        `scale(${1 + noCount * 0.05}) rotate(${noCount % 2 === 0 ? -6 : 6}deg)`;
+
+      // YES takes over
+      if (scale > 4) {
+        yesBtn.style.position = "fixed";
+        yesBtn.style.top = "50%";
+        yesBtn.style.left = "50%";
+        yesBtn.style.transform = "translate(-50%, -50%) scale(6)";
+        noBtn.style.display = "none";
+      }
+    });
+
+    // YES clicked
+    yesBtn.addEventListener("click", () => {
+      document.querySelector(".buttons").style.display = "none";
+      nailoong.style.display = "none";
+      question.textContent = "I KNEW IT 😍💘";
+      startConfetti();
+      fireworks.style.display = "block";
+    });
+
+    // Confetti animation
+    const particles = [];
+
+    function startConfetti() {
+      for (let i = 0; i < 200; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          r: Math.random() * 6 + 4,
+          dx: Math.random() * 4 - 2,
+          dy: Math.random() * 4 + 1
+        });
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle =
+          Math.random() > 0.5 ? "#ff4d6d" : "#ff9bb3";
+        ctx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.y > canvas.height) p.y = -10;
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+  </script>
+
+</body>
+</html>
